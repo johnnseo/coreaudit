@@ -83,7 +83,7 @@ def speed_section(res) -> str:
 
 def questions_section(res, endpoint="") -> str:
     fix = res["scores"]["fix_first"]
-    out = ["<h2>Before you book: tell us what you want</h2><p class=sub>Four quick questions so the call is about your goals.</p>"
+    out = ["<h2>Before you book: tell us what you want</h2><p class=sub>Four quick questions so your Foundation Review (30 minutes, 1:1 video call) is about your goals.</p>"
            "<form id=goals class=q>"]
     for q in QUESTIONS:
         out.append(f"<fieldset><legend>{e(q['label'])}</legend>")
@@ -96,7 +96,7 @@ def questions_section(res, endpoint="") -> str:
                 out.append(f"<label><input type={kind} name={q['id']} value='{e(val)}'{chk}> {e(lab)}</label>")
         out.append("</fieldset>")
     out.append(f"<button type=submit class=btn>Continue</button></form>"
-               f"<div id=book hidden><a class=btn href='{e(BOOK)}'>Book a free review call</a></div>"
+               f"<div id=book hidden><a class=btn href='{e(BOOK)}'>Book my free Foundation Review</a></div>"
                "<script>(function(){var f=document.getElementById('goals');f.addEventListener('submit',function(ev){"
                "ev.preventDefault();var a={goals:[],weakest:'',help:'',challenge:''};"
                "new FormData(f).forEach(function(v,k){if(k==='goals')a.goals.push(v);else a[k]=v;});"
@@ -128,7 +128,7 @@ def to_html(res: dict, endpoint: str = "", share_url: str = "", assets: str = ""
     good = [f for f in fs if f["status"] == "pass"]
     bad = [f for f in fs if f["status"] in ("fail", "warn")]
     top = [f for f in bad][:4]
-    h = [f"<h1>Website health check</h1><p class=sub>{e(host)}</p>",
+    h = [f"<h1>Your C.O.R.E. Website Check</h1><p class=sub>{e(host)}</p>",
          f"<div class='hero {theme.band(s['overall'])[0]}'><div><div class=big>{s['overall']}<small>/100</small></div><div class=lab>{theme.band(s['overall'])[1]}</div></div>"
          f"<div>Start with <b>{NAMES[s['fix_first']]}</b>. {e(ASKS[s['fix_first']])}</div></div>",
          "<div class=grid>"]
@@ -175,7 +175,7 @@ def to_html(res: dict, endpoint: str = "", share_url: str = "", assets: str = ""
                  "and you see which part to fix first.</p>"
                  f"<a class=btn href='{e(bonus_url)}'>Take the scorecard</a></div>")
     h.append("<div class=cta>" + questions_section(res, endpoint) + "<p class=small>This check shows what is visible from the outside. "
-             "A strategy session goes deeper: your traffic, your search data and a plan in the right order.</p></div>")
+             "Your Foundation Review goes deeper: we look at your top cracks together and I show you the blueprint to fix them, in the right order.</p></div>")
     css = ("body{font:16px/1.55 var(--body);max-width:760px;margin:0 auto;padding:1.5rem 16px;color:var(--text);background:#fff}"
            "h1,h2,h3,.big,.score,.btn,.cta a,.chip,summary{font-family:var(--head)}"
            ".logo{display:block;margin:0 0 1.2rem}.logo img{height:34px;width:auto}"
@@ -211,5 +211,5 @@ def to_html(res: dict, endpoint: str = "", share_url: str = "", assets: str = ""
         h.insert(0, "<a class=logo href='https://athanmarketing.com' target=_blank rel=noopener>"
                     "<img src='https://athanmarketing.com/wp-content/uploads/2025/01/cropped-ATHAN-180x60.webp' alt='Athan Marketing'></a>")
     return ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>Website health check</title><meta name=robots content=noindex><link rel=icon href='{assets}/static/favicon-32.png' type='image/png'><link rel=apple-touch-icon href='{assets}/static/apple-touch-icon.png'><style>{theme.css(assets)}{css}{theme.dark_css() if dark else ''}</style><body>" + "".join(h) +
+            f"<title>Your C.O.R.E. Website Check</title><meta name=robots content=noindex><link rel=icon href='{assets}/static/favicon-32.png' type='image/png'><link rel=apple-touch-icon href='{assets}/static/apple-touch-icon.png'><style>{theme.css(assets)}{css}{theme.dark_css() if dark else ''}</style><body>" + "".join(h) +
             HEIGHT_JS + "</body></html>")
