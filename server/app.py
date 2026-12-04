@@ -1,5 +1,6 @@
 """C.O.R.E. Audit web service: embeddable page, email gate, 2-try limits, reports, AWeber."""
 import csv
+import html as html_lib
 import io
 import json
 import secrets
@@ -239,6 +240,26 @@ def create_app(cfg=None, run_audit=None, ai_reader=None):
         key = req.query_params.get("key", "")
         if not cfg["admin_key"] or not secrets.compare_digest(key, cfg["admin_key"]):
             raise HTTPException(404)
+
+    @app.get("/admin/leads", response_class=HTMLResponse)
+    def leads_page(req: Request):
+        admin(req)
+        key = req.query_params.get("key", "")
+        text = leads_csv(req).body.decode()
+        parsed = list(csv.reader(io.StringIO(text)))
+        head, body = parsed[0], sorted(parsed[1:], key=lambda r: r[0], reverse=True)
+        keep = [0, 1, 2, 3, 5, 7, 8, 10, 11, 12]
+        th = "".join(f"<th>{html_lib.escape(head[i])}</th>" for i in keep)
+        tr = "".join("<tr>" + "".join(f"<td>{html_lib.escape(r[i])}</td>" for i in keep) + "</tr>" for r in body)
+        return HTMLResponse(
+            "<!doctype html><meta charset=utf-8><meta name=robots content=noindex><link rel=icon href=/static/favicon-32.png>"
+            "<title>Leads</title><style>body{font:14px/1.4 Poppins,Arial,sans-serif;background:#343432;color:#f4f4f2;margin:0;padding:20px}"
+            "a{color:#E9B625}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border-bottom:1px solid #4C4C47;padding:6px 8px;text-align:left;vertical-align:top}"
+            "th{color:#E9B625;position:sticky;top:0;background:#343432}</style>"
+            f"<h1 style='font-size:20px'>Leads ({len(body)})</h1>"
+            "<p>Every person who left an email, newest first. <b>aweber</b> shows what your email platform answered "
+            f"(ok = added). <a href='/admin/leads.csv?key={html_lib.escape(key)}'>Download CSV</a></p>"
+            f"<table><tr>{th}</tr>{tr}</table>", headers=NOINDEX)
 
     @app.get("/admin/leads.csv")
     def leads_csv(req: Request):

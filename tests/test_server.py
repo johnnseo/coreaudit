@@ -62,6 +62,9 @@ def test_flow_and_report(tmp_path):
     csv = c.get("/admin/leads.csv?key=k").text
     assert "ann@x.com" in csv and "done_for_you" in csv
     assert c.get("/admin/leads.csv?key=nope").status_code == 404
+    pg = c.get("/admin/leads?key=k")
+    assert pg.status_code == 200 and "ann@x.com" in pg.text and "Leads (" in pg.text
+    assert c.get("/admin/leads?key=nope").status_code == 404
 
 
 def test_two_tries_per_person_and_company(tmp_path):
